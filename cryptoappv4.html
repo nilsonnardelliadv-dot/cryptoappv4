@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wyckoff Pro - Painel Educacional de Análise Técnica</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Cores principais */
+            --primary: #3861fb;
+            --primary-dark: #1b44d1;
+            --primary-light: rgba(56, 97, 251, 0.08);
+            --secondary: #6c757d;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --info: #0ea5e9;
+            
+            /* Cores Wyckoff */
+            --wyckoff-acc: #16a34a;
+            --wyckoff-dist: #dc2626;
+            --wyckoff-neutro: #f59e0b;
+            
+            /* Cores de fundo */
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-alt: #f7f9fc;
+            --bg-header: #ffffff;
+            --bg-sidebar: #1e293b;
+            
+            /* Cores de texto */
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            
+            /* Bordas e sombras */
+            --border-radius: 12px;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            
+            /* Espaçamentos */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            
+            /* Tamanhos de fonte */
+            --font-xs: 0.75rem;
+            --font-sm: 0.875rem;
+            --font-base: 1rem;
+            --font-lg: 1.125rem;
+            --font-xl: 1.25rem;
+            --font-2xl: 1.5rem;
+        }
+
+        /* Reset e estilos base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layout principal */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            color: white;
+            transition: transform 0.3s ease;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 700;
+            font-size: var(--font-lg);
+        }
+
+        .sidebar-logo i {
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            padding: var(--spacing-md) 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md) var(--spacing-lg);
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255,255,255,0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Conteúdo principal */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--spacing-lg);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            background-color: var(--bg-header);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title {
+            font-size: var(--font-xl);
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        /* Cards principais */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .card-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: var(--font-lg);
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: var(--spacing-lg);
+        }
+
+        /* Filtros */
+        .filter-group {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .filter-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: var(--font-sm);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-btn.wyckoff-acc.active {
+            background-color: var(--wyckoff-acc);
+            border-color: var(--wyckoff-acc);
+        }
+
+        .filter-btn.wyckoff-dist.active {
+            background-color: var(--wyckoff-dist);
+            border-color: var(--wyckoff-dist);
+        }
+
+        .filter-btn.wyckoff-neutro.active {
+            background-color: var(--wyckoff-neutro);
+            border-color: var(--wyckoff-neutro);
+        }
+
+        /* Grid de cards de criptomoedas */
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .crypto-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .crypto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .crypto-card.compact {
+            height: 120px;
+            overflow: hidden;
+        }
+
+        .crypto-card.expanded {
+            height: auto;
+        }
+
+        .crypto-card-header {
+            padding: var(--spacing-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .crypto-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .crypto-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .crypto-names {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .crypto-ticker {
+            font-weight: 700;
+            font-size: var(--font-base);
+        }
+
+        .crypto-name {
+            font-size: var(--font-sm);
+            color: var(--text-secondary);
+        }
+
+        .crypto-price {
+            text-align: right;
+        }
+
+        .price-value {
+            font-weight: 700;
+            font-size: var(--font-base);
+        }
+
+        .price-change {
+            font-size: var(--font-sm);
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--danger);
+        }
+
+        .crypto-card-body {
+            padding: var(--spacing-md);
+        }
+
+        .crypto-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: var(--font-xs);
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .metric-value {
+            font-weight: 600;
+            font-size: var(--font-sm);
+        }
+
+        .wyckoff-badge {
+            display: inline-block;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 4px;
+            font-size: var(--font-xs);
+            font-weight: 600;
+            margin-right: var(--spacing-xs);
+        }
+
+        .wyckoff-acc {
+            background-color: rgba(22, 163, 74, 0.1);
+            color: var(--wyckoff-acc);
+        }
+
+        .wyckoff-dist {
+            background-color: rgba(220, 38, 38, 0.1);
+            color: var(--wyckoff-dist);
+        }
+
+        .wyckoff-neutro {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--wyckoff-neutro);
+        }
+
+        .buy-indicator {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 4px;
+            font-size: var(--font-xs);
+            font-weight: 700;
+        }
+
+        .buy-perfect {
+            background-color: rgba(22, 163, 74, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(22, 163, 74, 0.3);
+        }
+
+        .buy-near {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Botões e controles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            font-size: var(--font-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-card-alt);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* Tabelas */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: var(--font-sm);
+        }
+
+        .table tr:hover {
+            background-color: var(--bg-card-alt);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: var(--spacing-lg);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: var(--font-lg);
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: var(--font-lg);
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            padding: var(--spacing-lg);
+        }
+
+        .modal-footer {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 600;
+            font-size: var(--font-sm);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            font-size: var(--font-sm);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(56, 97, 251, 0.1);
+        }
+
+        /* Alertas */
+        .alert {
+            padding: var(--spacing-md);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .alert-success {
+            background-color: rgba(22, 163, 74, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(22, 163, 74, 0.2);
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .alert-danger {
+            background-color: rgba(220, 38, 38, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 220px;
+            background-color: var(--text-primary);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: var(--spacing-sm);
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: var(--font-xs);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .crypto-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-md);
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        /* Utilitários */
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-sm {
+            gap: var(--spacing-sm);
+        }
+
+        .gap-md {
+            gap: var(--spacing-md);
+        }
+
+        .mb-sm {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .mb-md {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .mb-lg {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .mt-sm {
+            margin-top: var(--spacing-sm);
+        }
+
+        .mt-md {
+            margin-top: var(--spacing-md);
+        }
+
+        .mt-lg {
+            margin-top: var(--spacing-lg);
+        }
+
+        .p-sm {
+            padding: var(--spacing-sm);
+        }
+
+        .p-md {
+            padding: var(--spacing-md);
+        }
+
+        .p-lg {
+            padding: var(--spacing-lg);
+        }
+
+        .w-100 {
+            width: 100%;
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-card-alt);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Wyckoff Pro</span>
+                </div>
+            </div>
+            <div class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    <span>Criptomoedas</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Alertas</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Análise Técnica</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-history"></i>
+                    <span>Histórico</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Configurações</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-title">Dashboard Wyckoff</div>
+                <div class="header-actions">
+                    <div class="d-flex align-center gap-sm">
+                        <span>Atualização automática em:</span>
+                        <span id="countdown" class="countdown-display">60s</span>
+                    </div>
+                    <button class="btn btn-primary" id="refresh-button">
+                        <i class="fas fa-sync-alt"></i>
+                        Atualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legenda Wyckoff -->
+            <div class="card mb-lg">
+                <div class="card-header">
+                    <div class="card-title">Legenda Wyckoff</div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-md flex-wrap">
+                        <div class="d-flex align-center gap-sm">
+                            <div class="wyckoff-badge wyckoff-acc">ACC</div>
+                            <span>Fase de Acumulação (Compra)</span>
+                        </div>
+                        <div class="d-flex align-center gap-sm">
+                            <div class="wyckoff-badge wyckoff-dist">DIST</div>
+                            <span>Fase de Distribuição (Venda)</span>
+                        </div>
+                        <div class="d-flex align-center gap-sm">
+                            <div class="wyckoff-badge wyckoff-neutro">NEUTRO</div>
+                            <span>Fase Neutra/Lateral</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alertas Ativos -->
+            <div class="card mb-lg">
+                <div class="card-header">
+                    <div class="card-title">Alertas Disparados</div>
+                    <button class="btn btn-secondary btn-sm">Ver Todos</button>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ticker</th>
+                                <th>Tipo</th>
+                                <th>Preço Alvo</th>
+                                <th>Preço Atual</th>
+                                <th>Distância</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="triggered-alerts-list">
+                            <!-- Conteúdo dinâmico será inserido aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filter-group mb-lg">
+                <button class="filter-btn active">Todos</button>
+                <button class="filter-btn wyckoff-acc">Acumulação</button>
+                <button class="filter-btn wyckoff-dist">Distribuição</button>
+                <button class="filter-btn wyckoff-neutro">Neutro</button>
+                <button class="filter-btn">
+                    <i class="fas fa-star"></i> Favoritos
+                </button>
+            </div>
+
+            <!-- Cards de Criptomoedas -->
+            <div class="crypto-grid" id="crypto-container">
+                <!-- Conteúdo dinâmico será inserido aqui -->
+            </div>
+
+            <!-- Modal de Adicionar Token -->
+            <div class="modal" id="add-token-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-title">Adicionar Token</div>
+                        <button class="modal-close" id="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Buscar Token</label>
+                            <input type="text" class="form-control" id="token-search" placeholder="Digite o nome ou ticker do token">
+                        </div>
+                        <div id="token-search-results" class="mt-md">
+                            <!-- Resultados da busca serão exibidos aqui -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" id="cancel-modal">Cancelar</button>
+                        <button class="btn btn-primary" id="confirm-add">Adicionar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados iniciais - apenas BTC e ETH
+        const BASE_TOKENS = [
+            { 
+                id: 'bitcoin', 
+                ticker: 'BTC', 
+                name: 'Bitcoin',
+                price: 45000,
+                change24h: 2.5,
+                marketCap: 880000000000,
+                volume: 25000000000,
+                rsi: 58,
+                phase: 'neutro',
+                fibonacciLevels: {
+                    '0.236': 42000,
+                    '0.382': 41000,
+                    '0.5': 40000,
+                    '0.618': 39000,
+                    '0.786': 37500
+                },
+                buyEvaluation: 'none'
+            },
+            { 
+                id: 'ethereum', 
+                ticker: 'ETH', 
+                name: 'Ethereum',
+                price: 3200,
+                change24h: -1.2,
+                marketCap: 385000000000,
+                volume: 15000000000,
+                rsi: 45,
+                phase: 'acc',
+                fibonacciLevels: {
+                    '0.236': 3100,
+                    '0.382': 3000,
+                    '0.5': 2900,
+                    '0.618': 2800,
+                    '0.786': 2650
+                },
+                buyEvaluation: 'near'
+            }
+        ];
+
+        let userTokens = [];
+        let allTokens = [...BASE_TOKENS];
+        let currentFilter = 'all';
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCryptoCards();
+            setupEventListeners();
+            startAutoRefresh();
+        });
+
+        // Renderizar cards de criptomoedas
+        function renderCryptoCards() {
+            const container = document.getElementById('crypto-container');
+            const filteredTokens = filterTokens(allTokens);
+            
+            if (filteredTokens.length === 0) {
+                container.innerHTML = `
+                    <div class="card text-center p-lg">
+                        <p class="mb-md">Nenhum token corresponde aos filtros atuais.</p>
+                        <button class="btn btn-primary" id="add-first-token">
+                            <i class="fas fa-plus"></i> Adicionar Primeiro Token
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filteredTokens.map(token => `
+                <div class="crypto-card compact" data-ticker="${token.ticker}" data-phase="${token.phase}">
+                    ${token.buyEvaluation !== 'none' ? 
+                        `<div class="buy-indicator ${token.buyEvaluation === 'perfect' ? 'buy-perfect' : 'buy-near'}">
+                            ${token.buyEvaluation === 'perfect' ? '🟢 COMPRA IDEAL' : '🟡 PRÓXIMO'}
+                        </div>` : ''
+                    }
+                    <div class="crypto-card-header" onclick="toggleCard('${token.ticker}')">
+                        <div class="crypto-info">
+                            <div class="crypto-icon">${token.ticker.substring(0, 2)}</div>
+                            <div class="crypto-names">
+                                <div class="crypto-ticker">${token.ticker}</div>
+                                <div class="crypto-name">${token.name}</div>
+                            </div>
+                        </div>
+                        <div class="crypto-price">
+                            <div class="price-value">$${formatPrice(token.price)}</div>
+                            <div class="price-change ${token.change24h >= 0 ? 'positive' : 'negative'}">
+                                ${token.change24h >= 0 ? '+' : ''}${token.change24h.toFixed(2)}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="crypto-card-body">
+                        <div class="crypto-metrics">
+                            <div class="metric">
+                                <div class="metric-label">Market Cap</div>
+                                <div class="metric-value">$${formatMarketCap(token.marketCap)}</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-label">Volume 24h</div>
+                                <div class="metric-value">$${formatMarketCap(token.volume)}</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-label">RSI</div>
+                                <div class="metric-value ${getRsiClass(token.rsi)}">${token.rsi}</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-label">Fase Wyckoff</div>
+                                <div class="metric-value">
+                                    <span class="wyckoff-badge ${token.phase === 'acc' ? 'wyckoff-acc' : token.phase === 'dist' ? 'wyckoff-dist' : 'wyckoff-neutro'}">
+                                        ${token.phase === 'acc' ? 'ACC' : token.phase === 'dist' ? 'DIST' : 'NEUTRO'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-between">
+                            <button class="btn btn-sm btn-secondary" onclick="showTokenDetails('${token.ticker}')">
+                                <i class="fas fa-chart-line"></i> Análise
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="addAlert('${token.ticker}')">
+                                <i class="fas fa-bell"></i> Alerta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filtrar tokens com base no filtro atual
+        function filterTokens(tokens) {
+            if (currentFilter === 'all') return tokens;
+            return tokens.filter(token => token.phase === currentFilter);
+        }
+
+        // Alternar entre card compacto e expandido
+        function toggleCard(ticker) {
+            const card = document.querySelector(`.crypto-card[data-ticker="${ticker}"]`);
+            if (card.classList.contains('compact')) {
+                card.classList.remove('compact');
+                card.classList.add('expanded');
+                // Aqui você carregaria mais detalhes e o gráfico TradingView
+            } else {
+                card.classList.remove('expanded');
+                card.classList.add('compact');
+            }
+        }
+
+        // Mostrar detalhes do token
+        function showTokenDetails(ticker) {
+            const token = allTokens.find(t => t.ticker === ticker);
+            if (!token) return;
+            
+            // Aqui você abriria um modal ou página com análise detalhada
+            alert(`Análise detalhada de ${token.ticker} - ${token.name}`);
+        }
+
+        // Adicionar alerta para um token
+        function addAlert(ticker) {
+            const token = allTokens.find(t => t.ticker === ticker);
+            if (!token) return;
+            
+            // Aqui você abriria um modal para configurar o alerta
+            alert(`Configurar alerta para ${token.ticker}`);
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Filtros
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.classList.contains('wyckoff-acc')) {
+                        currentFilter = 'acc';
+                    } else if (this.classList.contains('wyckoff-dist')) {
+                        currentFilter = 'dist';
+                    } else if (this.classList.contains('wyckoff-neutro')) {
+                        currentFilter = 'neutro';
+                    } else {
+                        currentFilter = 'all';
+                    }
+                    
+                    renderCryptoCards();
+                });
+            });
+            
+            // Modal de adicionar token
+            const modal = document.getElementById('add-token-modal');
+            const openModalBtn = document.getElementById('add-first-token');
+            const closeModalBtn = document.getElementById('close-modal');
+            const cancelModalBtn = document.getElementById('cancel-modal');
+            
+            if (openModalBtn) {
+                openModalBtn.addEventListener('click', () => modal.classList.add('active'));
+            }
+            
+            [closeModalBtn, cancelModalBtn].forEach(btn => {
+                btn.addEventListener('click', () => modal.classList.remove('active'));
+            });
+            
+            // Busca de tokens
+            const searchInput = document.getElementById('token-search');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                if (query.length < 2) {
+                    document.getElementById('token-search-results').innerHTML = '';
+                    return;
+                }
+                
+                // Simulação de busca - na implementação real, você faria uma chamada à API CoinGecko
+                const results = [
+                    { id: 'solana', ticker: 'SOL', name: 'Solana' },
+                    { id: 'cardano', ticker: 'ADA', name: 'Cardano' },
+                    { id: 'polkadot', ticker: 'DOT', name: 'Polkadot' }
+                ].filter(token => 
+                    token.ticker.toLowerCase().includes(query) || 
+                    token.name.toLowerCase().includes(query)
+                );
+                
+                const resultsHtml = results.map(token => `
+                    <div class="d-flex justify-between align-center p-sm mb-sm" style="border: 1px solid var(--border-color); border-radius: 6px;">
+                        <div>
+                            <div class="font-weight-600">${token.ticker}</div>
+                            <div class="text-muted">${token.name}</div>
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="addUserToken('${token.id}', '${token.ticker}', '${token.name}')">
+                            Adicionar
+                        </button>
+                    </div>
+                `).join('');
+                
+                document.getElementById('token-search-results').innerHTML = resultsHtml || '<p class="text-center text-muted">Nenhum token encontrado</p>';
+            });
+        }
+
+        // Adicionar token à lista do usuário
+        function addUserToken(id, ticker, name) {
+            // Verificar se o token já existe
+            if (allTokens.some(token => token.id === id)) {
+                alert('Este token já está na sua lista!');
+                return;
+            }
+            
+            // Adicionar token com dados iniciais
+            const newToken = {
+                id,
+                ticker,
+                name,
+                price: 0,
+                change24h: 0,
+                marketCap: 0,
+                volume: 0,
+                rsi: 50,
+                phase: 'neutro',
+                fibonacciLevels: {},
+                buyEvaluation: 'none'
+            };
+            
+            userTokens.push(newToken);
+            allTokens.push(newToken);
+            
+            // Fechar modal e atualizar lista
+            document.getElementById('add-token-modal').classList.remove('active');
+            document.getElementById('token-search').value = '';
+            document.getElementById('token-search-results').innerHTML = '';
+            
+            renderCryptoCards();
+            
+            // Mostrar mensagem de sucesso
+            showToast(`Token ${ticker} adicionado com sucesso!`, 'success');
+        }
+
+        // Atualização automática
+        function startAutoRefresh() {
+            let seconds = 60;
+            const countdownElement = document.getElementById('countdown');
+            
+            const countdown = setInterval(() => {
+                seconds--;
+                countdownElement.textContent = `${seconds}s`;
+                
+                if (seconds <= 0) {
+                    seconds = 60;
+                    refreshData();
+                }
+            }, 1000);
+            
+            // Botão de atualização manual
+            document.getElementById('refresh-button').addEventListener('click', refreshData);
+        }
+
+        // Atualizar dados
+        function refreshData() {
+            showToast('Atualizando dados...', 'info');
+            
+            // Simulação de atualização - na implementação real, você faria uma chamada à API
+            setTimeout(() => {
+                // Atualizar preços e métricas
+                allTokens.forEach(token => {
+                    // Simular variação de preço
+                    const change = (Math.random() * 4) - 2; // -2% a +2%
+                    token.price = token.price * (1 + change/100);
+                    token.change24h = change;
+                    
+                    // Simular variação de RSI
+                    token.rsi = Math.max(20, Math.min(80, token.rsi + (Math.random() * 10 - 5)));
+                    
+                    // Simular mudança de fase ocasional
+                    if (Math.random() < 0.1) {
+                        const phases = ['acc', 'dist', 'neutro'];
+                        token.phase = phases[Math.floor(Math.random() * phases.length)];
+                    }
+                    
+                    // Simular avaliação de compra
+                    if (token.rsi < 35 && token.phase === 'acc') {
+                        token.buyEvaluation = 'perfect';
+                    } else if (token.rsi < 45 && token.phase === 'acc') {
+                        token.buyEvaluation = 'near';
+                    } else {
+                        token.buyEvaluation = 'none';
+                    }
+                });
+                
+                // Ordenar por market cap (do maior para o menor)
+                allTokens.sort((a, b) => b.marketCap - a.marketCap);
+                
+                renderCryptoCards();
+                showToast('Dados atualizados com sucesso!', 'success');
+            }, 1000);
+        }
+
+        // Utilitários
+        function formatPrice(price) {
+            if (price >= 1) {
+                return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+                return price.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+            }
+        }
+
+        function formatMarketCap(value) {
+            if (value >= 1e9) {
+                return (value / 1e9).toFixed(2) + 'B';
+            } else if (value >= 1e6) {
+                return (value / 1e6).toFixed(2) + 'M';
+            } else {
+                return value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+            }
+        }
+
+        function getRsiClass(rsi) {
+            if (rsi >= 70) return 'negative';
+            if (rsi <= 30) return 'positive';
+            return '';
+        }
+
+        function showToast(message, type = 'info') {
+            // Implementação simplificada - na prática você usaria uma biblioteca ou componente mais elaborado
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type}`;
+            toast.textContent = message;
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '3000';
+            toast.style.maxWidth = '300px';
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
